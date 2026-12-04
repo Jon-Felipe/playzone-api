@@ -12,16 +12,22 @@ datasource db {
   provider = "postgresql"
 }
 
+enum GameStatus {
+  draft
+  published
+  archived
+}
+
 model Game {
-  id          String   @id @default(uuid())
+  id          String     @id @default(uuid())
   title       String
-  slug        String   @unique
+  slug        String     @unique
   subtitle    String?
   description String
   developer   String
   releaseDate DateTime
   coverImage  String
-  status      String
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  status      GameStatus
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
 }

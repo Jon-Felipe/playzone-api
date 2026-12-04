@@ -1,0 +1,138 @@
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { Prisma } from '../../generated/prisma/client.js';
+import { PrismaService } from '../../database/prisma.service.js';
+import { CreateGameDto } from './dto/create-game.dto.js';
+import { UpdateGameDto } from './dto/update-game.dto.js';
+
+@Injectable()
+export class GamesService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: CreateGameDto) {
+    try {
+      return await this.prisma.game.create({
+        data: {
+          title: dto.title,
+          slug: dto.slug,
+          subtitle: dto.subtitle,
+          description: dto.description,
+          developer: dto.developer,
+          releaseDate: new Date(dto.releaseDate),
+          coverImage: dto.coverImage,
+          status: dto.status,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('A game with this slug already exists');
+      }
+
+      throw error;
+    }
+  }
+
+  async findAll() {
+    return this.prisma.game.findMany();
+  }
+
+  async findBySlug(slug: string) {
+    const game = await this.prisma.game.findUnique({
+      where: { slug },
+    });
+
+    if (!game) {
+      throw new NotFoundException('Game not found');
+    }
+
+    return game;
+  }
+
+  async update(id: string, dto: UpdateGameDto) {
+    const existingGame = await this.prisma.game.findUnique({
+      where: { id },
+    });
+
+    if (!existingGame) {
+      throw new NotFoundException('Game not found');
+    }
+
+    try {
+      return await this.prisma.game.update({
+        where: { id },
+        data: {
+          ...dto,
+          releaseDate: dto.releaseDate ? new Date(dto.releaseDate) : undefined,
+        },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('A game with this slug already exists');
+      }
+
+      throw error;
+    }
+  }
+
+  async delete(id: string) {
+    try {
+      return await this.prisma.game.delete({
+        where: { id },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('Game not found');
+      }
+
+      throw error;
+    }
+  }
+
+  async archive(id: string) {
+    try {
+      return await this.prisma.game.update({
+        where: { id },
+        data: { status: 'archived' },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('Game not found');
+      }
+
+      throw error;
+    }
+  }
+
+  async restore(id: string) {
+    try {
+      return await this.prisma.game.update({
+        where: { id },
+        data: { status: 'draft' },
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('Game not found');
+      }
+
+      throw error;
+    }
+  }
+}
