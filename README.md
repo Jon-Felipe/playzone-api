@@ -4,8 +4,7 @@ REST API for the Playzone game catalog, built with NestJS, TypeScript,
 PostgreSQL, and Prisma.
 
 The API currently implements game catalog CRUD, published-game search and
-pagination, and game archive/restore operations. The broader product roadmap
-is documented in [BACKEND_ARCHITECTURE.md](./BACKEND_ARCHITECTURE.md).
+pagination, and game archive/restore operations.
 
 ## Tech stack
 
@@ -68,21 +67,21 @@ All application routes use the `/api` prefix.
 
 ### Health check
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api` | Returns `Hello World!` |
+| Method | Endpoint | Description            |
+| ------ | -------- | ---------------------- |
+| GET    | `/api`   | Returns `Hello World!` |
 
 ### Games
 
-| Method | Endpoint | Description |
-| --- | --- | --- |
-| GET | `/api/games` | List published games |
-| GET | `/api/games/:slug` | Find a game by slug |
-| POST | `/api/games` | Create a game |
-| PATCH | `/api/games/:id` | Update a game |
-| DELETE | `/api/games/:id` | Permanently delete a game |
-| PATCH | `/api/games/:id/archive` | Set the game status to `archived` |
-| PATCH | `/api/games/:id/restore` | Set the game status to `draft` |
+| Method | Endpoint                 | Description                       |
+| ------ | ------------------------ | --------------------------------- |
+| GET    | `/api/games`             | List published games              |
+| GET    | `/api/games/:slug`       | Find a game by slug               |
+| POST   | `/api/games`             | Create a game                     |
+| PATCH  | `/api/games/:id`         | Update a game                     |
+| DELETE | `/api/games/:id`         | Permanently delete a game         |
+| PATCH  | `/api/games/:id/archive` | Set the game status to `archived` |
+| PATCH  | `/api/games/:id/restore` | Set the game status to `draft`    |
 
 Game status values are `draft`, `published`, and `archived`. The collection
 endpoint returns only `published` games.
@@ -116,12 +115,12 @@ Updates use the same fields as creation, but every field is optional.
 
 Supported query parameters:
 
-| Parameter | Type | Default | Rules |
-| --- | --- | --- | --- |
-| `search` | string | - | Case-insensitive match against title and subtitle |
-| `page` | integer | `1` | Minimum `1` |
-| `limit` | integer | `6` | Minimum `1`, maximum `100` |
-| `sort` | string | - | `asc` or `desc`; sorts by title |
+| Parameter | Type    | Default | Rules                                             |
+| --------- | ------- | ------- | ------------------------------------------------- |
+| `search`  | string  | -       | Case-insensitive match against title and subtitle |
+| `page`    | integer | `1`     | Minimum `1`                                       |
+| `limit`   | integer | `6`     | Minimum `1`, maximum `100`                        |
+| `sort`    | string  | -       | `asc` or `desc`; sorts by title                   |
 
 Example:
 
