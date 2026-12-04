@@ -211,9 +211,6 @@ are not implemented yet. In particular, game write routes are currently
 unprotected and should not be exposed publicly until authentication and role
 guards are added.
 
-See [BACKEND_ARCHITECTURE.md](./BACKEND_ARCHITECTURE.md) for the planned data
-model, modules, access rules, and implementation phases.
-
 ## License
 
 This project is private and currently marked `UNLICENSED`.
