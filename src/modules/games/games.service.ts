@@ -58,6 +58,7 @@ export class GamesService {
         where,
         skip,
         take: limit,
+        orderBy: [{ title: query.sort ?? 'asc' }, { id: 'asc' }],
       }),
       this.prisma.game.count({ where }),
     ]);

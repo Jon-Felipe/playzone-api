@@ -1,4 +1,12 @@
-import { IsInt, IsOptional, IsString, Length, Min, Max } from 'class-validator';
+import {
+  IsInt,
+  IsOptional,
+  IsString,
+  Length,
+  Min,
+  Max,
+  IsIn,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 
 export class FindGamesDto {
@@ -19,4 +27,8 @@ export class FindGamesDto {
   @Max(100)
   @Type(() => Number)
   limit = 12;
+
+  @IsOptional()
+  @IsIn(['asc', 'desc'])
+  sort?: 'asc' | 'desc';
 }
