@@ -26,7 +26,7 @@ export class FindGamesDto {
   @Min(1)
   @Max(100)
   @Type(() => Number)
-  limit = 12;
+  limit = 6;
 
   @IsOptional()
   @IsIn(['asc', 'desc'])

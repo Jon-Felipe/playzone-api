@@ -44,14 +44,17 @@ export class GamesService {
     const search = query.search?.trim();
     const skip = (page - 1) * limit;
 
-    const where: Prisma.GameWhereInput = search
-      ? {
-          OR: [
-            { title: { contains: search, mode: 'insensitive' } },
-            { subtitle: { contains: search, mode: 'insensitive' } },
-          ],
-        }
-      : {};
+    const where: Prisma.GameWhereInput = {
+      status: 'published',
+      ...(search
+        ? {
+            OR: [
+              { title: { contains: search, mode: 'insensitive' } },
+              { subtitle: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
+    };
 
     const [items, total] = await Promise.all([
       this.prisma.game.findMany({
