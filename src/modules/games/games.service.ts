@@ -7,6 +7,7 @@ import { Prisma } from '../../generated/prisma/client.js';
 import { PrismaService } from '../../database/prisma.service.js';
 import { CreateGameDto } from './dto/create-game.dto.js';
 import { UpdateGameDto } from './dto/update-game.dto.js';
+import { FindGamesDto } from './dto/find-games.dto.js';
 
 @Injectable()
 export class GamesService {
@@ -38,8 +39,36 @@ export class GamesService {
     }
   }
 
-  async findAll() {
-    return this.prisma.game.findMany();
+  async findAll(query: FindGamesDto) {
+    const { page, limit } = query;
+    const search = query.search?.trim();
+    const skip = (page - 1) * limit;
+
+    const where: Prisma.GameWhereInput = search
+      ? {
+          OR: [
+            { title: { contains: search, mode: 'insensitive' } },
+            { subtitle: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    const [items, total] = await Promise.all([
+      this.prisma.game.findMany({
+        where,
+        skip,
+        take: limit,
+      }),
+      this.prisma.game.count({ where }),
+    ]);
+
+    return {
+      items,
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    };
   }
 
   async findBySlug(slug: string) {
