@@ -12,6 +12,22 @@ datasource db {
   provider = "postgresql"
 }
 
+model Publisher {
+  id          String   @id @default(uuid())
+  name        String
+  slug        String   @unique
+  description String
+  image       String
+  location    String
+  tags        String[]
+  accentColor String?
+  foundedYear Int?
+  website     String?
+  games       Game[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
 enum GameStatus {
   draft
   published
@@ -28,6 +44,10 @@ model Game {
   releaseDate DateTime
   coverImage  String
   status      GameStatus
+  publisher   Publisher @relation(fields: [publisherId], references: [id])
+  publisherId String
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
+
+  @@index([publisherId])
 }
