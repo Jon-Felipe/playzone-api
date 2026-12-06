@@ -35,9 +35,12 @@ pagination, and game archive/restore operations.
    ```dotenv
    DATABASE_URL="postgresql://user:password@localhost:5432/playzone?schema=public"
    PORT=3000
+   CORS_ORIGINS="http://localhost:5173"
    ```
 
-   `DATABASE_URL` is required. `PORT` is optional and defaults to `3000`.
+   `DATABASE_URL` is required. `PORT` defaults to `3000`, and `CORS_ORIGINS`
+   defaults to `http://localhost:5173`. Separate multiple allowed origins with
+   commas.
 
 3. Apply the database migrations:
 
@@ -200,8 +203,8 @@ npx prisma migrate deploy
 npm run start:prod
 ```
 
-Set `DATABASE_URL` and `PORT` through the deployment environment. Do not commit
-the `.env` file or database credentials.
+Set `DATABASE_URL`, `PORT`, and `CORS_ORIGINS` through the deployment
+environment. Do not commit the `.env` file or database credentials.
 
 ## Current limitations
 
