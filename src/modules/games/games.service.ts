@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -13,7 +14,9 @@ import { FindGamesDto } from './dto/find-games.dto.js';
 export class GamesService {
   constructor(private readonly prisma: PrismaService) {}
 
-  async create(dto: CreateGameDto) {
+  async create(dto: CreateGameDto, publisherId: string | null) {
+    this.requirePublisherId(publisherId);
+
     try {
       return await this.prisma.game.create({
         data: {
@@ -25,6 +28,7 @@ export class GamesService {
           releaseDate: new Date(dto.releaseDate),
           coverImage: dto.coverImage,
           status: dto.status,
+          publisherId,
         },
       });
     } catch (error) {
@@ -33,6 +37,13 @@ export class GamesService {
         error.code === 'P2002'
       ) {
         throw new ConflictException('A game with this slug already exists');
+      }
+
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2003'
+      ) {
+        throw new NotFoundException('Publisher not found');
       }
 
       throw error;
@@ -87,14 +98,9 @@ export class GamesService {
     return game;
   }
 
-  async update(id: string, dto: UpdateGameDto) {
-    const existingGame = await this.prisma.game.findUnique({
-      where: { id },
-    });
-
-    if (!existingGame) {
-      throw new NotFoundException('Game not found');
-    }
+  async update(id: string, dto: UpdateGameDto, publisherId: string | null) {
+    this.requirePublisherId(publisherId);
+    await this.ensurePublisherOwnsGame(id, publisherId);
 
     try {
       return await this.prisma.game.update({
@@ -112,11 +118,21 @@ export class GamesService {
         throw new ConflictException('A game with this slug already exists');
       }
 
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2025'
+      ) {
+        throw new NotFoundException('Game not found');
+      }
+
       throw error;
     }
   }
 
-  async delete(id: string) {
+  async delete(id: string, publisherId: string | null) {
+    this.requirePublisherId(publisherId);
+    await this.ensurePublisherOwnsGame(id, publisherId);
+
     try {
       return await this.prisma.game.delete({
         where: { id },
@@ -133,7 +149,10 @@ export class GamesService {
     }
   }
 
-  async archive(id: string) {
+  async archive(id: string, publisherId: string | null) {
+    this.requirePublisherId(publisherId);
+    await this.ensurePublisherOwnsGame(id, publisherId);
+
     try {
       return await this.prisma.game.update({
         where: { id },
@@ -151,7 +170,10 @@ export class GamesService {
     }
   }
 
-  async restore(id: string) {
+  async restore(id: string, publisherId: string | null) {
+    this.requirePublisherId(publisherId);
+    await this.ensurePublisherOwnsGame(id, publisherId);
+
     try {
       return await this.prisma.game.update({
         where: { id },
@@ -166,6 +188,33 @@ export class GamesService {
       }
 
       throw error;
+    }
+  }
+
+  private requirePublisherId(
+    publisherId: string | null,
+  ): asserts publisherId is string {
+    if (!publisherId) {
+      throw new ForbiddenException(
+        'Publisher account is not linked to a publisher',
+      );
+    }
+  }
+
+  private async ensurePublisherOwnsGame(id: string, publisherId: string) {
+    const game = await this.prisma.game.findUnique({
+      where: { id },
+      select: { publisherId: true },
+    });
+
+    if (!game) {
+      throw new NotFoundException('Game not found');
+    }
+
+    if (game.publisherId !== publisherId) {
+      throw new ForbiddenException(
+        'You do not have permission to manage this game',
+      );
     }
   }
 }
