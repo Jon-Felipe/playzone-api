@@ -34,13 +34,14 @@ pagination, and game archive/restore operations.
 
    ```dotenv
    DATABASE_URL="postgresql://user:password@localhost:5432/playzone?schema=public"
+   JWT_SECRET="replace-with-a-long-random-secret"
    PORT=3000
    CORS_ORIGINS="http://localhost:5173"
    ```
 
-   `DATABASE_URL` is required. `PORT` defaults to `3000`, and `CORS_ORIGINS`
-   defaults to `http://localhost:5173`. Separate multiple allowed origins with
-   commas.
+   `DATABASE_URL` and `JWT_SECRET` are required. `PORT` defaults to `3000`, and
+   `CORS_ORIGINS` defaults to `http://localhost:5173`. Separate multiple allowed
+   origins with commas.
 
 3. Apply the database migrations:
 
@@ -76,24 +77,29 @@ All application routes use the `/api` prefix.
 
 ### Games
 
-| Method | Endpoint                 | Description                       |
-| ------ | ------------------------ | --------------------------------- |
-| GET    | `/api/games`             | List published games              |
-| GET    | `/api/games/:slug`       | Find a game by slug               |
-| POST   | `/api/games`             | Create a game                     |
-| PATCH  | `/api/games/:id`         | Update a game                     |
-| DELETE | `/api/games/:id`         | Permanently delete a game         |
-| PATCH  | `/api/games/:id/archive` | Set the game status to `archived` |
-| PATCH  | `/api/games/:id/restore` | Set the game status to `draft`    |
+| Method | Endpoint                 | Description                    |
+| ------ | ------------------------ | ------------------------------ |
+| GET    | `/api/games`             | List published games           |
+| GET    | `/api/games/:slug`       | Find a game by slug            |
+| POST   | `/api/games`             | Create a game (publisher only) |
+| PATCH  | `/api/games/:id`         | Update an owned game           |
+| DELETE | `/api/games/:id`         | Delete an owned game           |
+| PATCH  | `/api/games/:id/archive` | Archive an owned game          |
+| PATCH  | `/api/games/:id/restore` | Restore an owned game          |
 
 Game status values are `draft`, `published`, and `archived`. The collection
 endpoint returns only `published` games.
+
+Game mutations require a publisher bearer token. The backend derives the
+publisher from the token and prevents publishers from modifying games owned by
+another publisher.
 
 ### Create a game
 
 ```http
 POST /api/games
 Content-Type: application/json
+Authorization: Bearer <publisher-access-token>
 
 {
   "title": "Neon Horizon",
@@ -113,6 +119,17 @@ dates, URLs, enum values, and unknown request properties are validated
 globally.
 
 Updates use the same fields as creation, but every field is optional.
+
+### Authentication
+
+| Method | Endpoint             | Description                         |
+| ------ | -------------------- | ----------------------------------- |
+| POST   | `/api/auth/register` | Register a customer account         |
+| POST   | `/api/auth/login`    | Sign in and receive an access token |
+| GET    | `/api/auth/me`       | Return the authenticated identity   |
+
+Registration and login access tokens expire after 15 minutes. Passwords are
+stored as Argon2id hashes and are never returned by the API.
 
 ### List and search games
 
@@ -152,6 +169,7 @@ src/
   database/              # Global Prisma module and database lifecycle
   generated/prisma/      # Generated Prisma client (ignored by Git)
   modules/
+    auth/                # JWT strategy, guards, authentication, and role DTOs
     games/
       dto/               # Create, update, and query validation DTOs
       games.controller.ts
