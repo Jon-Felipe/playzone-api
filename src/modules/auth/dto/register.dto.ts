@@ -5,6 +5,7 @@ import {
   IsString,
   IsStrongPassword,
   Length,
+  Matches,
 } from 'class-validator';
 
 export class RegisterDto {
@@ -23,6 +24,17 @@ export class RegisterDto {
     typeof value === 'string' ? value.trim() : value,
   )
   lastName: string;
+
+  @IsString()
+  @Length(3, 30)
+  @Matches(/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/, {
+    message:
+      'gamerTag may contain lowercase letters, numbers, underscores, and hyphens',
+  })
+  @Transform(({ value }: { value: unknown }) =>
+    typeof value === 'string' ? value.trim().toLowerCase() : value,
+  )
+  gamerTag: string;
 
   @IsEmail()
   @Transform(({ value }: { value: unknown }) =>

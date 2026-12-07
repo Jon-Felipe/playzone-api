@@ -28,6 +28,7 @@ export class AuthService {
         data: {
           firstName: dto.firstName,
           lastName: dto.lastName,
+          gamerTag: dto.gamerTag,
           email: dto.email,
           passwordHash,
           profile: {
@@ -40,6 +41,7 @@ export class AuthService {
           id: true,
           firstName: true,
           lastName: true,
+          gamerTag: true,
           email: true,
           role: true,
           status: true,
@@ -57,6 +59,15 @@ export class AuthService {
         error instanceof Prisma.PrismaClientKnownRequestError &&
         error.code === 'P2002'
       ) {
+        const target = error.meta?.target;
+
+        if (
+          (Array.isArray(target) && target.includes('gamerTag')) ||
+          target === 'gamerTag'
+        ) {
+          throw new ConflictException('This gamer tag is already in use');
+        }
+
         throw new ConflictException(
           'An account with this email already exists',
         );
@@ -73,6 +84,7 @@ export class AuthService {
         id: true,
         firstName: true,
         lastName: true,
+        gamerTag: true,
         email: true,
         passwordHash: true,
         role: true,

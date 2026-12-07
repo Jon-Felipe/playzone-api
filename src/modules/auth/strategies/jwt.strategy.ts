@@ -25,6 +25,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
       where: { id: payload.sub },
       select: {
         id: true,
+        gamerTag: true,
         email: true,
         role: true,
         status: true,
@@ -38,6 +39,7 @@ export class JwtStrategy extends PassportStrategy(Strategy, 'jwt') {
 
     return {
       id: user.id,
+      gamerTag: user.gamerTag,
       email: user.email,
       role: user.role,
       publisherId: user.publisherId,
