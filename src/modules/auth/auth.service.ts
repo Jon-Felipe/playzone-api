@@ -47,7 +47,6 @@ export class AuthService {
           role: true,
           status: true,
           publisherId: true,
-          profile: true,
         },
       });
 
@@ -91,7 +90,6 @@ export class AuthService {
         role: true,
         status: true,
         publisherId: true,
-        profile: true,
       },
     });
 

@@ -130,6 +130,8 @@ Updates use the same fields as creation, but every field is optional.
 
 Registration and login access tokens expire after 15 minutes. Passwords are
 stored as Argon2id hashes and are never returned by the API.
+Login and registration return only minimal user identity. Use the profile
+endpoint when full profile information is needed.
 
 ### User profile
 
