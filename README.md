@@ -131,6 +131,11 @@ Updates use the same fields as creation, but every field is optional.
 Registration and login access tokens expire after 15 minutes. Passwords are
 stored as Argon2id hashes and are never returned by the API.
 
+### User profile
+
+`GET /api/users/me/profile` returns the authenticated user's identity and
+profile. A valid bearer token is required.
+
 Registration requires a unique `gamerTag` containing 3-30 letters, numbers,
 underscores, or hyphens. Display capitalization is preserved, while a separate
 normalized value enforces case-insensitive uniqueness.
