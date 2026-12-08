@@ -29,6 +29,7 @@ export class AuthService {
           firstName: dto.firstName,
           lastName: dto.lastName,
           gamerTag: dto.gamerTag,
+          normalizedGamerTag: dto.gamerTag.toLowerCase(),
           email: dto.email,
           passwordHash,
           profile: {
@@ -62,8 +63,8 @@ export class AuthService {
         const target = error.meta?.target;
 
         if (
-          (Array.isArray(target) && target.includes('gamerTag')) ||
-          target === 'gamerTag'
+          (Array.isArray(target) && target.includes('normalizedGamerTag')) ||
+          target === 'normalizedGamerTag'
         ) {
           throw new ConflictException('This gamer tag is already in use');
         }

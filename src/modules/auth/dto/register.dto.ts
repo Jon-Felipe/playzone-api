@@ -27,12 +27,12 @@ export class RegisterDto {
 
   @IsString()
   @Length(3, 30)
-  @Matches(/^[a-z0-9]+(?:[_-][a-z0-9]+)*$/, {
+  @Matches(/^[a-zA-Z0-9]+(?:[_-][a-zA-Z0-9]+)*$/, {
     message:
-      'gamerTag may contain lowercase letters, numbers, underscores, and hyphens',
+      'gamerTag may contain letters, numbers, underscores, and hyphens',
   })
   @Transform(({ value }: { value: unknown }) =>
-    typeof value === 'string' ? value.trim().toLowerCase() : value,
+    typeof value === 'string' ? value.trim() : value,
   )
   gamerTag: string;
 

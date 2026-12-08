@@ -131,9 +131,9 @@ Updates use the same fields as creation, but every field is optional.
 Registration and login access tokens expire after 15 minutes. Passwords are
 stored as Argon2id hashes and are never returned by the API.
 
-Registration requires a unique `gamerTag` containing 3-30 lowercase letters,
-numbers, underscores, or hyphens. Gamer tags are normalized to lowercase before
-storage.
+Registration requires a unique `gamerTag` containing 3-30 letters, numbers,
+underscores, or hyphens. Display capitalization is preserved, while a separate
+normalized value enforces case-insensitive uniqueness.
 
 ### List and search games
 
