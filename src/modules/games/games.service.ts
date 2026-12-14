@@ -88,7 +88,10 @@ export class GamesService {
 
   async findBySlug(slug: string) {
     const game = await this.prisma.game.findUnique({
-      where: { slug },
+      where: {
+        slug,
+        status: 'published',
+      },
     });
 
     if (!game) {
