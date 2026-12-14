@@ -142,6 +142,31 @@ Registration requires a unique `gamerTag` containing 3-30 letters, numbers,
 underscores, or hyphens. Display capitalization is preserved, while a separate
 normalized value enforces case-insensitive uniqueness.
 
+Authenticated users can update their identity and profile fields with:
+
+```http
+PATCH /api/users/me/profile
+Content-Type: application/json
+Authorization: Bearer <access-token>
+
+{
+  "displayName": "Player One",
+  "gamerTag": "player-one",
+  "avatarUrl": "https://cdn.example.com/avatar.png",
+  "coverUrl": "https://cdn.example.com/cover.png",
+  "bio": "Competitive player and game collector.",
+  "country": "Brazil",
+  "isPublic": true
+}
+```
+
+All fields are optional. `displayName` must contain 1-100 characters, `gamerTag`
+must follow the registration rules and remain unique, and `bio` may contain up
+to 500 characters. Image fields must be absolute URLs. `avatarUrl`, `coverUrl`,
+and `country` accept `null` to clear an existing value. Progress fields such as
+`level` and `xp` remain server-managed and cannot be updated through this
+endpoint. Text fields are trimmed before they are saved.
+
 ### List and search games
 
 Supported query parameters:
