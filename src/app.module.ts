@@ -4,6 +4,7 @@ import { DatabaseModule } from './database/database.module.js';
 import { GamesModule } from './modules/games/games.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { PublishersModule } from './modules/publishers/publishers.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
@@ -16,6 +17,7 @@ import { AppService } from './app.service.js';
     AuthModule,
     GamesModule,
     UsersModule,
+    PublishersModule,
   ],
   controllers: [AppController],
   providers: [AppService],

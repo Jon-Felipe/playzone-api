@@ -1,0 +1,73 @@
+import { ConflictException, Injectable } from '@nestjs/common';
+import { PrismaService } from '../../database/prisma.service.js';
+import { Prisma } from '../../generated/prisma/client.js';
+import { UserRole } from '../../generated/prisma/enums.js';
+import { CreatePublisherDto } from './dto/create-publisher.dto.js';
+
+@Injectable()
+export class PublishersService {
+  constructor(private readonly prisma: PrismaService) {}
+
+  async create(dto: CreatePublisherDto, userId: string) {
+    try {
+      return await this.prisma.$transaction(async (prisma) => {
+        const publisher = await prisma.publisher.create({
+          data: {
+            name: dto.name,
+            slug: dto.slug,
+            description: dto.description,
+            image: dto.image,
+            location: dto.location,
+            tags: dto.tags,
+            accentColor: dto.accentColor,
+            foundedYear: dto.foundedYear,
+            website: dto.website,
+          },
+        });
+
+        const promotion = await prisma.user.updateMany({
+          where: {
+            id: userId,
+            role: UserRole.customer,
+            publisherId: null,
+          },
+          data: {
+            role: UserRole.publisher,
+            publisherId: publisher.id,
+          },
+        });
+
+        if (promotion.count !== 1) {
+          throw new ConflictException(
+            'User is already associated with a publisher',
+          );
+        }
+
+        const user = await prisma.user.findUniqueOrThrow({
+          where: { id: userId },
+          select: {
+            id: true,
+            firstName: true,
+            lastName: true,
+            gamerTag: true,
+            email: true,
+            role: true,
+            status: true,
+            publisherId: true,
+          },
+        });
+
+        return { publisher, user };
+      });
+    } catch (error) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        error.code === 'P2002'
+      ) {
+        throw new ConflictException('A publisher with this slug already exists');
+      }
+
+      throw error;
+    }
+  }
+}

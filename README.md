@@ -120,6 +120,38 @@ globally.
 
 Updates use the same fields as creation, but every field is optional.
 
+### Publishers
+
+| Method | Endpoint          | Description                  |
+| ------ | ----------------- | ---------------------------- |
+| POST   | `/api/publishers` | Create a publisher for a user |
+
+```http
+POST /api/publishers
+Content-Type: application/json
+Authorization: Bearer <access-token>
+
+{
+  "name": "Nova Forge",
+  "slug": "nova-forge",
+  "description": "Independent science-fiction game studio.",
+  "image": "https://cdn.example.com/nova-forge.png",
+  "location": "Brazil",
+  "tags": ["indie", "sci-fi"],
+  "accentColor": "#7C3AED",
+  "foundedYear": 2024,
+  "website": "https://novaforge.example.com"
+}
+```
+
+The user must first register and authenticate as a customer. The endpoint
+creates the publisher and atomically links it to the current user while
+changing their role to `publisher`. Existing publisher users cannot create an
+additional publisher. The current access token remains valid because account
+authorization is refreshed from the database on authenticated requests.
+`accentColor`, `foundedYear`, and `website` are optional. Duplicate publisher
+slugs return `409 Conflict`.
+
 ### Authentication
 
 | Method | Endpoint             | Description                         |
