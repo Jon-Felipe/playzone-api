@@ -1,4 +1,11 @@
-import { Body, Controller, Get, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Param,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { UserRole } from '../../generated/prisma/enums.js';
 import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import { Roles } from '../auth/decorators/roles.decorator.js';
@@ -17,6 +24,11 @@ export class PublishersController {
   @Get('me')
   findMine(@CurrentUser() user: AuthenticatedUser) {
     return this.publishersService.findMine(user.publisherId);
+  }
+
+  @Get(':slug')
+  findBySlug(@Param('slug') slug: string) {
+    return this.publishersService.findBySlug(slug);
   }
 
   @UseGuards(JwtAuthGuard)

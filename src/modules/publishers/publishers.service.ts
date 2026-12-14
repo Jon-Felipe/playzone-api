@@ -31,6 +31,32 @@ export class PublishersService {
     return publisher;
   }
 
+  async findBySlug(slug: string) {
+    const publisher = await this.prisma.publisher.findUnique({
+      where: { slug },
+      include: {
+        _count: {
+          select: {
+            games: {
+              where: { status: 'published' },
+            },
+          },
+        },
+      },
+    });
+
+    if (!publisher) {
+      throw new NotFoundException('Publisher not found');
+    }
+
+    const { _count, ...publisherData } = publisher;
+
+    return {
+      ...publisherData,
+      publishedGameCount: _count.games,
+    };
+  }
+
   async create(dto: CreatePublisherDto, userId: string) {
     try {
       return await this.prisma.$transaction(async (prisma) => {

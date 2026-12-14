@@ -126,6 +126,7 @@ Updates use the same fields as creation, but every field is optional.
 | ------ | -------------------- | ---------------------------------- |
 | POST   | `/api/publishers`    | Create a publisher for a user     |
 | GET    | `/api/publishers/me` | Get the current user's publisher  |
+| GET    | `/api/publishers/:slug` | Get a publisher by slug         |
 
 ```http
 POST /api/publishers
@@ -155,6 +156,11 @@ slugs return `409 Conflict`.
 
 `GET /api/publishers/me` requires a publisher bearer token and returns the
 publisher associated with that account.
+
+`GET /api/publishers/:slug` is public and includes `publishedGameCount`.
+Unknown slugs return `404 Not Found`. Published games should be retrieved
+through a dedicated paginated publisher-games endpoint rather than embedded in
+this response.
 
 ### Authentication
 
