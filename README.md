@@ -122,9 +122,10 @@ Updates use the same fields as creation, but every field is optional.
 
 ### Publishers
 
-| Method | Endpoint          | Description                  |
-| ------ | ----------------- | ---------------------------- |
-| POST   | `/api/publishers` | Create a publisher for a user |
+| Method | Endpoint             | Description                        |
+| ------ | -------------------- | ---------------------------------- |
+| POST   | `/api/publishers`    | Create a publisher for a user     |
+| GET    | `/api/publishers/me` | Get the current user's publisher  |
 
 ```http
 POST /api/publishers
@@ -151,6 +152,9 @@ additional publisher. The current access token remains valid because account
 authorization is refreshed from the database on authenticated requests.
 `accentColor`, `foundedYear`, and `website` are optional. Duplicate publisher
 slugs return `409 Conflict`.
+
+`GET /api/publishers/me` requires a publisher bearer token and returns the
+publisher associated with that account.
 
 ### Authentication
 

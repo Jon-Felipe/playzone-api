@@ -1,4 +1,9 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  ConflictException,
+  ForbiddenException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { UserRole } from '../../generated/prisma/enums.js';
@@ -7,6 +12,24 @@ import { CreatePublisherDto } from './dto/create-publisher.dto.js';
 @Injectable()
 export class PublishersService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findMine(publisherId: string | null) {
+    if (!publisherId) {
+      throw new ForbiddenException(
+        'User is not associated with a publisher',
+      );
+    }
+
+    const publisher = await this.prisma.publisher.findUnique({
+      where: { id: publisherId },
+    });
+
+    if (!publisher) {
+      throw new NotFoundException('Publisher not found');
+    }
+
+    return publisher;
+  }
 
   async create(dto: CreatePublisherDto, userId: string) {
     try {
