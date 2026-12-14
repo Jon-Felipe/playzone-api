@@ -160,12 +160,13 @@ Authorization: Bearer <access-token>
 }
 ```
 
-All fields are optional. `displayName` must contain 1-100 characters, `gamerTag`
-must follow the registration rules and remain unique, and `bio` may contain up
-to 500 characters. Image fields must be absolute URLs. `avatarUrl`, `coverUrl`,
-and `country` accept `null` to clear an existing value. Progress fields such as
-`level` and `xp` remain server-managed and cannot be updated through this
-endpoint. Text fields are trimmed before they are saved.
+All fields are optional. `displayName` may contain up to 100 characters,
+`gamerTag` must follow the registration rules and remain unique, and `bio` may
+contain up to 500 characters. `displayName`, `bio`, and image fields may accept
+`null` to clear an existing value. Image fields must be absolute URLs when
+provided. `country` also accepts `null` to clear an existing value. Progress
+fields such as `level` and `xp` remain server-managed and cannot be updated
+through this endpoint. Text fields are trimmed before they are saved.
 
 ### List and search games
 

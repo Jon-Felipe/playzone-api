@@ -44,7 +44,7 @@ enum UserStatus {
 model UserProfile {
   id          String   @id @default(uuid())
   userId      String   @unique
-  displayName String
+  displayName String?
   avatarUrl   String?
   coverUrl    String?
   bio         String?

@@ -7,19 +7,19 @@ import {
   IsUrl,
   Length,
   Matches,
+  ValidateIf,
 } from 'class-validator';
 
 export class UpdateProfileDto {
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined && value !== null)
   @IsString()
-  @IsNotEmpty()
-  @Length(1, 100)
+  @Length(0, 100)
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
-  displayName?: string;
+  displayName?: string | null;
 
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @IsString()
   @Length(3, 30)
   @Matches(/^[a-zA-Z0-9]+(?:[_-][a-zA-Z0-9]+)*$/, {
@@ -41,13 +41,13 @@ export class UpdateProfileDto {
   @IsUrl({ require_protocol: true })
   coverUrl?: string | null;
 
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined && value !== null)
   @IsString()
   @Length(0, 500)
   @Transform(({ value }: { value: unknown }) =>
     typeof value === 'string' ? value.trim() : value,
   )
-  bio?: string;
+  bio?: string | null;
 
   @IsOptional()
   @IsString()
@@ -58,7 +58,7 @@ export class UpdateProfileDto {
   )
   country?: string | null;
 
-  @IsOptional()
+  @ValidateIf((_object, value) => value !== undefined)
   @IsBoolean()
   isPublic?: boolean;
 }
