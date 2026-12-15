@@ -14,7 +14,7 @@ datasource db {
 
 model Publisher {
   id          String   @id @default(uuid())
-  name        String
+  name        String   @unique
   slug        String   @unique
   description String
   image       String
@@ -83,19 +83,165 @@ enum GameStatus {
 }
 
 model Game {
-  id          String     @id @default(uuid())
-  title       String
-  slug        String     @unique
-  subtitle    String?
-  description String
-  developer   String
-  releaseDate DateTime
-  coverImage  String
-  status      GameStatus
-  publisher   Publisher  @relation(fields: [publisherId], references: [id])
-  publisherId String
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime   @updatedAt
+  id                 String                  @id @default(uuid())
+  title              String
+  slug               String                  @unique
+  subtitle           String?
+  description        String
+  developer          String
+  releaseDate        DateTime                @db.Date
+  enhancedYear       Int?
+  coverImage         String
+  status             GameStatus
+  publisher          Publisher               @relation(fields: [publisherId], references: [id])
+  publisherId        String
+  genres             GameGenre[]
+  tags               GameTag[]
+  editions           GameEdition[]
+  features           GameFeature[]
+  languages          GameLanguage[]
+  contentRating      ContentRating?
+  systemRequirements GameSystemRequirement[]
+  createdAt          DateTime                @default(now())
+  updatedAt          DateTime                @updatedAt
 
   @@index([publisherId])
+}
+
+model Genre {
+  id          String      @id @default(uuid())
+  name        String      @unique
+  slug        String      @unique
+  description String
+  image       String?
+  icon        String?
+  accentColor String?
+  games       GameGenre[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model GameGenre {
+  gameId  String
+  genreId String
+  game    Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  genre   Genre  @relation(fields: [genreId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, genreId])
+  @@index([genreId])
+}
+
+model Tag {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  slug      String    @unique
+  games     GameTag[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model GameTag {
+  gameId String
+  tagId  String
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([gameId, tagId])
+  @@index([tagId])
+}
+
+model GameEdition {
+  id              String   @id @default(uuid())
+  gameId          String
+  slug            String
+  name            String
+  description     String
+  price           Int
+  originalPrice   Int
+  currency        String
+  includedContent String[]
+  isActive        Boolean  @default(true)
+  game            Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([gameId, slug])
+  @@index([gameId, isActive])
+}
+
+model GameFeature {
+  id          String   @id @default(uuid())
+  gameId      String
+  title       String
+  description String
+  icon        String?
+  color       String?
+  position    Int
+  game        Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([gameId, position])
+  @@index([gameId])
+}
+
+model Language {
+  code  String         @id
+  name  String         @unique
+  games GameLanguage[]
+}
+
+model GameLanguage {
+  gameId       String
+  languageCode String
+  audio        Boolean  @default(false)
+  subtitles    Boolean  @default(false)
+  interface    Boolean  @default(false)
+  game         Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  language     Language @relation(fields: [languageCode], references: [code], onDelete: Restrict)
+
+  @@id([gameId, languageCode])
+  @@index([languageCode])
+}
+
+enum RatingOrganization {
+  ESRB
+  PEGI
+}
+
+model ContentRating {
+  id           String             @id @default(uuid())
+  gameId       String             @unique
+  organization RatingOrganization
+  rating       String
+  minimumAge   Int
+  descriptors  String[]
+  description  String?
+  game         Game               @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+}
+
+enum RequirementLevel {
+  minimum
+  recommended
+  ray_tracing_ultra
+}
+
+model GameSystemRequirement {
+  id              String           @id @default(uuid())
+  gameId          String
+  level           RequirementLevel
+  operatingSystem String
+  processor       String
+  memory          String
+  graphics        String
+  storage         String
+  directX         String?
+  game            Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+
+  @@unique([gameId, level])
+  @@index([gameId])
 }

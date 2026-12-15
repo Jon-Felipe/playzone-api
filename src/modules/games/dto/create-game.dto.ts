@@ -7,10 +7,15 @@ import {
   IsUrl,
   IsEnum,
   IsOptional,
+  IsInt,
+  Max,
+  Min,
 } from 'class-validator';
+import { Type } from 'class-transformer';
 import { GameStatus } from '../../../generated/prisma/enums.js';
+import { GameCatalogDto } from './game-catalog.dto.js';
 
-export class CreateGameDto {
+export class CreateGameDto extends GameCatalogDto {
   @IsString()
   @IsNotEmpty()
   @Length(1, 150)
@@ -41,6 +46,13 @@ export class CreateGameDto {
 
   @IsDateString()
   releaseDate: string;
+
+  @IsOptional()
+  @Type(() => Number)
+  @IsInt()
+  @Min(1970)
+  @Max(new Date().getFullYear() + 10)
+  enhancedYear?: number;
 
   @IsUrl()
   coverImage: string;
