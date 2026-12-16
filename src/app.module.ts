@@ -5,6 +5,7 @@ import { GamesModule } from './modules/games/games.module.js';
 import { AuthModule } from './modules/auth/auth.module.js';
 import { UsersModule } from './modules/users/users.module.js';
 import { PublishersModule } from './modules/publishers/publishers.module.js';
+import { CatalogReferenceModule } from './modules/catalog-reference/catalog-reference.module.js';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 
@@ -18,6 +19,7 @@ import { AppService } from './app.service.js';
     GamesModule,
     UsersModule,
     PublishersModule,
+    CatalogReferenceModule,
   ],
   controllers: [AppController],
   providers: [AppService],
