@@ -90,6 +90,26 @@ All application routes use the `/api` prefix.
 Game status values are `draft`, `published`, and `archived`. The collection
 endpoint returns only `published` games.
 
+Each game in `GET /api/games` includes a `standardEdition` summary:
+
+```json
+{
+  "id": "game-id",
+  "title": "Neon Horizon",
+  "slug": "neon-horizon",
+  "standardEdition": {
+    "price": 4999,
+    "originalPrice": 5999,
+    "currency": "USD",
+    "discountPercentage": 17
+  }
+}
+```
+
+`standardEdition` is `null` when the game has no active edition with the
+`standard` slug. Prices use integer minor units, so `4999` represents
+`49.99 USD`.
+
 Game mutations require a publisher bearer token. The backend derives the
 publisher from the token and prevents publishers from modifying games owned by
 another publisher.

@@ -110,12 +110,38 @@ export class GamesService {
         skip,
         take: limit,
         orderBy: [{ title: query.sort ?? 'asc' }, { id: 'asc' }],
+        include: {
+          editions: {
+            where: {
+              slug: 'standard',
+              isActive: true,
+            },
+            select: {
+              price: true,
+              originalPrice: true,
+              currency: true,
+            },
+            take: 1,
+          },
+        },
       }),
       this.prisma.game.count({ where }),
     ]);
 
     return {
-      items,
+      items: items.map(({ editions, ...game }) => {
+        const standardEdition = editions[0];
+
+        return {
+          ...game,
+          standardEdition: standardEdition
+            ? {
+                ...standardEdition,
+                discountPercentage: this.discountPercentage(standardEdition),
+              }
+            : null,
+        };
+      }),
       page,
       limit,
       total,
@@ -194,17 +220,7 @@ export class GamesService {
       tags: game.tags.map(({ tag }) => tag),
       editions: game.editions.map((edition) => ({
         ...edition,
-        discountPercentage:
-          edition.originalPrice > 0
-            ? Math.max(
-                0,
-                Math.round(
-                  ((edition.originalPrice - edition.price) /
-                    edition.originalPrice) *
-                    100,
-                ),
-              )
-            : 0,
+        discountPercentage: this.discountPercentage(edition),
       })),
       languages: game.languages.map(
         ({ language, languageCode: _languageCode, ...support }) => ({
@@ -463,6 +479,21 @@ export class GamesService {
     contentRating: true,
     systemRequirements: true,
   } as const satisfies Prisma.GameInclude;
+
+  private discountPercentage(edition: {
+    price: number;
+    originalPrice: number;
+  }) {
+    return edition.originalPrice > 0
+      ? Math.max(
+          0,
+          Math.round(
+            ((edition.originalPrice - edition.price) / edition.originalPrice) *
+              100,
+          ),
+        )
+      : 0;
+  }
 
   private async ensurePublisherOwnsGame(id: string, publisherId: string) {
     const game = await this.prisma.game.findUnique({
