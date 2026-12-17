@@ -144,6 +144,7 @@ Updates use the same fields as creation, but every field is optional.
 
 | Method | Endpoint             | Description                        |
 | ------ | -------------------- | ---------------------------------- |
+| GET    | `/api/publishers`    | List publishers                    |
 | POST   | `/api/publishers`    | Create a publisher for a user     |
 | GET    | `/api/publishers/me` | Get the current user's publisher  |
 | GET    | `/api/publishers/:slug` | Get a publisher by slug         |
@@ -177,10 +178,13 @@ slugs return `409 Conflict`.
 `GET /api/publishers/me` requires a publisher bearer token and returns the
 publisher associated with that account.
 
-`GET /api/publishers/:slug` is public and includes `publishedGameCount`.
+`GET /api/publishers` and `GET /api/publishers/:slug` are public and include
+`publishedGameCount`. The collection endpoint supports `search`, `page`, `limit`,
+and `sort` (`asc` or `desc`) query parameters.
+
 Unknown slugs return `404 Not Found`. Published games should be retrieved
 through a dedicated paginated publisher-games endpoint rather than embedded in
-this response.
+the publisher response.
 
 ### Authentication
 

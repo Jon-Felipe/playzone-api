@@ -8,10 +8,55 @@ import { PrismaService } from '../../database/prisma.service.js';
 import { Prisma } from '../../generated/prisma/client.js';
 import { UserRole } from '../../generated/prisma/enums.js';
 import { CreatePublisherDto } from './dto/create-publisher.dto.js';
+import { FindPublishersDto } from './dto/find-publishers.dto.js';
 
 @Injectable()
 export class PublishersService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async findAll(query: FindPublishersDto) {
+    const { page, limit } = query;
+    const search = query.search?.trim();
+    const skip = (page - 1) * limit;
+    const where: Prisma.PublisherWhereInput = search
+      ? {
+          OR: [
+            { name: { contains: search, mode: 'insensitive' } },
+            { description: { contains: search, mode: 'insensitive' } },
+          ],
+        }
+      : {};
+
+    const [items, total] = await Promise.all([
+      this.prisma.publisher.findMany({
+        where,
+        skip,
+        take: limit,
+        orderBy: [{ name: query.sort ?? 'asc' }, { id: 'asc' }],
+        include: {
+          _count: {
+            select: {
+              games: {
+                where: { status: 'published' },
+              },
+            },
+          },
+        },
+      }),
+      this.prisma.publisher.count({ where }),
+    ]);
+
+    return {
+      items: items.map(({ _count, ...publisher }) => ({
+        ...publisher,
+        publishedGameCount: _count.games,
+      })),
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    };
+  }
 
   async findMine(publisherId: string | null) {
     if (!publisherId) {
