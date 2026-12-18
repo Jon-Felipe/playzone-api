@@ -70,6 +70,7 @@ model User {
   publisherId        String?
   publisher          Publisher?   @relation(fields: [publisherId], references: [id])
   profile            UserProfile?
+  cart               Cart?
   createdAt          DateTime     @default(now())
   updatedAt          DateTime     @updatedAt
 
@@ -151,7 +152,7 @@ model GameTag {
 }
 
 model GameEdition {
-  id              String   @id @default(uuid())
+  id              String     @id @default(uuid())
   gameId          String
   slug            String
   name            String
@@ -160,13 +161,41 @@ model GameEdition {
   originalPrice   Int
   currency        String
   includedContent String[]
-  isActive        Boolean  @default(true)
-  game            Game     @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  isActive        Boolean    @default(true)
+  game            Game       @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  cartItems       CartItem[]
+  createdAt       DateTime   @default(now())
+  updatedAt       DateTime   @updatedAt
 
   @@unique([gameId, slug])
+  @@unique([id, gameId])
   @@index([gameId, isActive])
+}
+
+model Cart {
+  id        String     @id @default(uuid())
+  userId    String     @unique
+  revision  Int        @default(0)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items     CartItem[]
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+}
+
+model CartItem {
+  id            String      @id @default(uuid())
+  cartId        String
+  gameId        String
+  gameEditionId String
+  quantity      Int         @default(1)
+  cart          Cart        @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  gameEdition   GameEdition @relation(fields: [gameEditionId, gameId], references: [id, gameId], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@unique([cartId, gameId])
+  @@unique([cartId, gameEditionId])
+  @@index([gameEditionId, gameId])
 }
 
 model GameFeature {

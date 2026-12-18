@@ -189,6 +189,17 @@ Unknown slugs return `404 Not Found`. Published games should be retrieved
 through a dedicated paginated publisher-games endpoint rather than embedded in
 the publisher response.
 
+### Cart
+
+| Method | Endpoint   | Description                  |
+| ------ | ---------- | ---------------------------- |
+| GET    | `/api/cart` | Get the authenticated user's cart |
+
+`GET /api/cart` requires a bearer token and creates an empty cart when the user
+does not have one. It returns the cart revision, current catalog pricing, an
+availability state for each line, and totals calculated from available items.
+Prices use integer minor units and `tax` is currently `0`.
+
 ### Authentication
 
 | Method | Endpoint             | Description                         |
