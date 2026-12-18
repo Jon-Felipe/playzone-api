@@ -1,9 +1,100 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
+import { AddCartItemDto } from './dto/add-cart-item.dto.js';
 
 @Injectable()
 export class CartService {
   constructor(private readonly prisma: PrismaService) {}
+
+  async addItem(userId: string, dto: AddCartItemDto) {
+    await this.prisma.$transaction(async (prisma) => {
+      const edition = await prisma.gameEdition.findUnique({
+        where: { id: dto.gameEditionId },
+        select: {
+          id: true,
+          gameId: true,
+          currency: true,
+          isActive: true,
+          game: {
+            select: {
+              status: true,
+            },
+          },
+        },
+      });
+
+      if (!edition) {
+        throw new NotFoundException('Game edition not found');
+      }
+
+      if (!edition.isActive) {
+        throw new BadRequestException('Game edition is not active');
+      }
+
+      if (edition.game.status !== 'published') {
+        throw new BadRequestException('Game is not published');
+      }
+
+      const cart = await prisma.cart.upsert({
+        where: { userId },
+        create: { userId },
+        update: {},
+        select: { id: true },
+      });
+
+      await prisma.cart.update({
+        where: { id: cart.id },
+        data: {
+          revision: {
+            increment: 1,
+          },
+        },
+      });
+
+      const conflictingItem = await prisma.cartItem.findFirst({
+        where: {
+          cartId: cart.id,
+          gameId: { not: edition.gameId },
+          gameEdition: {
+            currency: { not: edition.currency },
+          },
+        },
+        select: { id: true },
+      });
+
+      if (conflictingItem) {
+        throw new ConflictException(
+          'All cart items must use the same currency',
+        );
+      }
+
+      await prisma.cartItem.upsert({
+        where: {
+          cartId_gameId: {
+            cartId: cart.id,
+            gameId: edition.gameId,
+          },
+        },
+        create: {
+          cartId: cart.id,
+          gameId: edition.gameId,
+          gameEditionId: edition.id,
+          quantity: dto.quantity,
+        },
+        update: {
+          gameEditionId: edition.id,
+          quantity: dto.quantity,
+        },
+      });
+    });
+
+    return this.findMine(userId);
+  }
 
   async findMine(userId: string) {
     const cart = await this.prisma.cart.upsert({

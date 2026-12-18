@@ -191,14 +191,28 @@ the publisher response.
 
 ### Cart
 
-| Method | Endpoint   | Description                  |
-| ------ | ---------- | ---------------------------- |
-| GET    | `/api/cart` | Get the authenticated user's cart |
+| Method | Endpoint          | Description                     |
+| ------ | ----------------- | ------------------------------- |
+| GET    | `/api/cart`       | Get the authenticated user's cart |
+| POST   | `/api/cart/items` | Add or replace a game edition   |
 
 `GET /api/cart` requires a bearer token and creates an empty cart when the user
 does not have one. It returns the cart revision, current catalog pricing, an
 availability state for each line, and totals calculated from available items.
 Prices use integer minor units and `tax` is currently `0`.
+
+`POST /api/cart/items` accepts an active edition from a published game:
+
+```json
+{
+  "gameEditionId": "edition-uuid",
+  "quantity": 1
+}
+```
+
+Adding another edition of a game already in the cart replaces that game's
+item. Carts cannot mix currencies. The endpoint calculates the authoritative
+cart response after incrementing its revision.
 
 ### Authentication
 
