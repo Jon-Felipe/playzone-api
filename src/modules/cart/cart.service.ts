@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { PrismaService } from '../../database/prisma.service.js';
 import { AddCartItemDto } from './dto/add-cart-item.dto.js';
+import { MergeCartDto } from './dto/merge-cart.dto.js';
 
 @Injectable()
 export class CartService {
@@ -91,6 +92,140 @@ export class CartService {
           quantity: dto.quantity,
         },
       });
+    });
+
+    return this.findMine(userId);
+  }
+
+  async merge(userId: string, dto: MergeCartDto) {
+    const editionIds = [
+      ...new Set(dto.items.map((item) => item.gameEditionId)),
+    ];
+
+    await this.prisma.$transaction(async (prisma) => {
+      const editions = await prisma.gameEdition.findMany({
+        where: {
+          id: { in: editionIds },
+        },
+        select: {
+          id: true,
+          gameId: true,
+          currency: true,
+          isActive: true,
+          game: {
+            select: {
+              status: true,
+            },
+          },
+        },
+      });
+
+      const editionsById = new Map(
+        editions.map((edition) => [edition.id, edition]),
+      );
+
+      for (const editionId of editionIds) {
+        const edition = editionsById.get(editionId);
+
+        if (!edition) {
+          throw new NotFoundException(
+            `Game edition "${editionId}" was not found`,
+          );
+        }
+
+        if (!edition.isActive) {
+          throw new BadRequestException(
+            `Game edition "${editionId}" is not active`,
+          );
+        }
+
+        if (edition.game.status !== 'published') {
+          throw new BadRequestException(
+            `Game for edition "${editionId}" is not published`,
+          );
+        }
+      }
+
+      const cart = await prisma.cart.upsert({
+        where: { userId },
+        create: { userId },
+        update: {},
+        select: { id: true },
+      });
+
+      await prisma.cart.update({
+        where: { id: cart.id },
+        data: {
+          revision: {
+            increment: 1,
+          },
+        },
+      });
+
+      const existingItems = await prisma.cartItem.findMany({
+        where: { cartId: cart.id },
+        select: {
+          gameId: true,
+          gameEdition: {
+            select: {
+              currency: true,
+            },
+          },
+        },
+      });
+
+      const mergedByGame = new Map(
+        existingItems.map((item) => [
+          item.gameId,
+          { currency: item.gameEdition.currency },
+        ]),
+      );
+
+      for (const editionId of editionIds) {
+        const edition = editionsById.get(editionId);
+        if (!edition) {
+          throw new NotFoundException('Game edition not found');
+        }
+
+        mergedByGame.set(edition.gameId, {
+          currency: edition.currency,
+        });
+      }
+
+      const currencies = new Set(
+        [...mergedByGame.values()].map((item) => item.currency),
+      );
+      if (currencies.size > 1) {
+        throw new ConflictException(
+          'The guest cart and existing cart contain different currencies',
+        );
+      }
+
+      for (const editionId of editionIds) {
+        const edition = editionsById.get(editionId);
+        if (!edition) {
+          throw new NotFoundException('Game edition not found');
+        }
+
+        await prisma.cartItem.upsert({
+          where: {
+            cartId_gameId: {
+              cartId: cart.id,
+              gameId: edition.gameId,
+            },
+          },
+          create: {
+            cartId: cart.id,
+            gameId: edition.gameId,
+            gameEditionId: edition.id,
+            quantity: 1,
+          },
+          update: {
+            gameEditionId: edition.id,
+            quantity: 1,
+          },
+        });
+      }
     });
 
     return this.findMine(userId);

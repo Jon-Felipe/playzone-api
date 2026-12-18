@@ -195,6 +195,7 @@ the publisher response.
 | ------ | ----------------- | ------------------------------- |
 | GET    | `/api/cart`       | Get the authenticated user's cart |
 | POST   | `/api/cart/items` | Add or replace a game edition   |
+| POST   | `/api/cart/merge` | Merge a guest cart              |
 
 `GET /api/cart` requires a bearer token and creates an empty cart when the user
 does not have one. It returns the cart revision, current catalog pricing, an
@@ -213,6 +214,24 @@ Prices use integer minor units and `tax` is currently `0`.
 Adding another edition of a game already in the cart replaces that game's
 item. Carts cannot mix currencies. The endpoint calculates the authoritative
 cart response after incrementing its revision.
+
+`POST /api/cart/merge` atomically merges a guest cart and uses guest items for
+edition conflicts on the same game:
+
+```json
+{
+  "items": [
+    {
+      "gameEditionId": "edition-uuid",
+      "quantity": 1
+    }
+  ]
+}
+```
+
+All editions are validated before any cart changes are made. Missing, inactive,
+or unpublished items cause the complete merge to fail without partially
+modifying the cart.
 
 ### Authentication
 

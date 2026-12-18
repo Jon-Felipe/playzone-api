@@ -4,6 +4,7 @@ import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard.js';
 import type { AuthenticatedUser } from '../auth/types/authenticated-user.type.js';
 import { CartService } from './cart.service.js';
 import { AddCartItemDto } from './dto/add-cart-item.dto.js';
+import { MergeCartDto } from './dto/merge-cart.dto.js';
 
 @Controller('cart')
 @UseGuards(JwtAuthGuard)
@@ -21,5 +22,13 @@ export class CartController {
     @Body() dto: AddCartItemDto,
   ) {
     return this.cartService.addItem(user.id, dto);
+  }
+
+  @Post('merge')
+  merge(
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: MergeCartDto,
+  ) {
+    return this.cartService.merge(user.id, dto);
   }
 }
