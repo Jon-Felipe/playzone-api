@@ -98,6 +98,9 @@ Each game in `GET /api/games` includes a `standardEdition` summary:
   "title": "Neon Horizon",
   "slug": "neon-horizon",
   "standardEdition": {
+    "id": "edition-id",
+    "slug": "standard",
+    "name": "Standard Edition",
     "price": 4999,
     "originalPrice": 5999,
     "currency": "USD",

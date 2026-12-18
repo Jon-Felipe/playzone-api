@@ -117,6 +117,9 @@ export class GamesService {
               isActive: true,
             },
             select: {
+              id: true,
+              slug: true,
+              name: true,
               price: true,
               originalPrice: true,
               currency: true,
